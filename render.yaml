@@ -29,10 +29,11 @@ services:
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
     envVars:
-      - key: VITE_API_BASE_URL
-        value: https://financeflow-api.onrender.com
-      - key: VITE_WS_URL
-        value: wss://financeflow-api.onrender.com/ws/transactions
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: financeflow-api
+          property: host
 
 databases:
   - name: financeflow-db

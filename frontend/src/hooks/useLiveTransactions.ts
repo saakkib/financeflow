@@ -10,6 +10,10 @@ function resolveWsUrl(): string {
   if (apiBase) {
     return apiBase.replace(/^http/, 'ws').replace(/\/+$/, '') + '/ws/transactions';
   }
+  const apiHost = import.meta.env.VITE_API_HOST;
+  if (apiHost) {
+    return `wss://${apiHost.replace(/\/+$/, '')}/ws/transactions`;
+  }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws/transactions`;
 }
