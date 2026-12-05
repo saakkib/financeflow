@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: financeflow-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ALLOW_SQLITE_FALLBACK
+        value: "true"
+      - key: AUTO_SEED_IF_EMPTY
+        value: "true"
+      - key: AUTO_SEED_TX_COUNT
+        value: "10000"
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: financeflow-db
+          property: connectionString
+
+  - type: web
+    name: financeflow-web
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://financeflow-api.onrender.com
+      - key: VITE_WS_URL
+        value: wss://financeflow-api.onrender.com/ws/transactions
+
+databases:
+  - name: financeflow-db
+    plan: free
+    databaseName: financeflow
+    user: financeflow_user
