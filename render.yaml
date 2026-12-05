@@ -6,6 +6,8 @@ services:
     buildCommand: pip install -r backend/requirements.txt
     startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: APP_ENV
         value: production
       - key: ALLOW_SQLITE_FALLBACK
@@ -13,7 +15,7 @@ services:
       - key: AUTO_SEED_IF_EMPTY
         value: "true"
       - key: AUTO_SEED_TX_COUNT
-        value: "10000"
+        value: "2500"
       - key: CORS_ORIGINS
         value: "*"
       - key: DATABASE_URL

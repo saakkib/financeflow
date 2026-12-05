@@ -1,5 +1,6 @@
 """FastAPI application entrypoint with REST routers and live WebSocket stream."""
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -23,16 +24,23 @@ configure_logging(settings.log_level)
 logger = get_logger("main")
 
 
+def _background_seed(tx_count: int) -> None:
+    try:
+        from app.services.ingestion_pipeline import run_historical_ingestion
+
+        run_historical_ingestion(tx_count=tx_count)
+    except Exception as exc:
+        logger.error("Background auto-seed failed: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize schema on startup, optionally seed empty cloud DB, and stop simulator on shutdown."""
+    """Initialize schema on startup, optionally seed empty cloud DB in background, and stop simulator on shutdown."""
     try:
         dialect = initialize_database(PROJECT_ROOT)
         logger.info("FinanceFlow API started (database dialect=%s)", dialect)
         if settings.auto_seed_if_empty:
-            from app.services.ingestion_pipeline import run_historical_ingestion
-
-            run_historical_ingestion(tx_count=settings.auto_seed_tx_count)
+            asyncio.create_task(asyncio.to_thread(_background_seed, settings.auto_seed_tx_count))
     except Exception as exc:
         logger.error("Database initialization failed during startup: %s", exc)
     yield
@@ -51,10 +59,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_origins = settings.cors_origins_list
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials="*" not in cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

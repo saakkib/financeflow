@@ -55,6 +55,8 @@ def run_historical_ingestion(
     tx_count: int | None = None,
     seed: int | None = None,
     force_reload: bool = False,
+    customer_count: int | None = None,
+    merchant_count: int | None = None,
 ) -> Dict[str, object]:
     """Execute end-to-end historical generation, validation, and database load."""
     settings = get_settings()
@@ -93,10 +95,16 @@ def run_historical_ingestion(
             db.query(Customer).delete()
             db.commit()
 
+        resolved_customers = customer_count if customer_count is not None else (
+            350 if resolved_count <= 5000 else 2500
+        )
+        resolved_merchants = merchant_count if merchant_count is not None else (
+            80 if resolved_count <= 5000 else 250
+        )
         generator = SyntheticBankingDataGenerator(seed=resolved_seed)
         entities = generator.generate_full_dataset(
-            customer_count=2500,
-            merchant_count=250,
+            customer_count=resolved_customers,
+            merchant_count=resolved_merchants,
             transaction_count=resolved_count,
         )
 
