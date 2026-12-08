@@ -131,17 +131,35 @@ def initialize_database(project_root: Path | None = None) -> str:
     root = project_root or Path(__file__).resolve().parents[3]
 
     if kind == "postgresql":
-        schema_sql = (root / "database" / "schema.sql").read_text(encoding="utf-8")
-        indexes_sql = (root / "database" / "indexes.sql").read_text(encoding="utf-8")
-        raw_conn = engine.raw_connection()
         try:
-            with raw_conn.cursor() as cur:
-                cur.execute(schema_sql)
-                cur.execute(indexes_sql)
-            raw_conn.commit()
-        finally:
-            raw_conn.close()
-        logger.info("Initialized PostgreSQL schema and indexes from SQL DDL files.")
+            schema_sql = (root / "database" / "schema.sql").read_text(encoding="utf-8")
+            indexes_sql = (root / "database" / "indexes.sql").read_text(encoding="utf-8")
+            raw_conn = engine.raw_connection()
+            try:
+                with raw_conn.cursor() as cur:
+                    cur.execute(schema_sql)
+                    cur.execute(indexes_sql)
+                raw_conn.commit()
+            finally:
+                raw_conn.close()
+            logger.info("Initialized PostgreSQL schema and indexes from SQL DDL files.")
+        except Exception as exc:
+            logger.warning(
+                "Multi-statement SQL DDL init failed (%s); falling back to SQLAlchemy metadata.",
+                exc,
+            )
+            Base.metadata.create_all(bind=engine)
+            indexes_path = root / "database" / "indexes.sql"
+            if indexes_path.exists():
+                indexes_sql = indexes_path.read_text(encoding="utf-8")
+                with engine.begin() as conn:
+                    for stmt in indexes_sql.split(";"):
+                        cleaned = "\n".join(
+                            line for line in stmt.splitlines() if not line.strip().startswith("--")
+                        ).strip()
+                        if cleaned:
+                            conn.execute(text(cleaned))
+            logger.info("Initialized PostgreSQL schema and indexes via SQLAlchemy fallback.")
     else:
         Base.metadata.create_all(bind=engine)
         indexes_path = root / "database" / "indexes.sql"

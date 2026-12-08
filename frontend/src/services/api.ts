@@ -1,16 +1,58 @@
-const rawBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.VITE_API_HOST ? `https://${import.meta.env.VITE_API_HOST}` : '');
-const API_BASE = rawBase.replace(/\/+$/, '');
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-    ...init,
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`API ${response.status}: ${text || response.statusText}`);
+function resolveApiBase(): string {
+  const apiHost = (import.meta.env.VITE_API_HOST || '').trim();
+  if (apiHost) {
+    if (apiHost.startsWith('http://') || apiHost.startsWith('https://')) {
+      return apiHost.replace(/\/+$/, '');
+    }
+    return `https://${apiHost.replace(/\/+$/, '')}`;
   }
-  return response.json() as Promise<T>;
+  const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
+  if (apiBase) {
+    return apiBase.replace(/\/+$/, '');
+  }
+  return '';
+}
+
+export const API_BASE = resolveApiBase();
+
+async function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function request<T>(path: string, init?: RequestInit, retries = 3): Promise<T> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(`${API_BASE}${path}`, {
+        headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+        signal: controller.signal,
+        ...init,
+      });
+      window.clearTimeout(timeoutId);
+
+      if (response.status >= 502 && response.status <= 504 && attempt < retries) {
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`API ${response.status}: ${text || response.statusText}`);
+      }
+      return (await response.json()) as T;
+    } catch (err: any) {
+      window.clearTimeout(timeoutId);
+      lastError = err instanceof Error ? err : new Error(String(err));
+      if (attempt < retries && (!init?.method || init.method === 'GET')) {
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+      throw lastError;
+    }
+  }
+  throw lastError || new Error('Unable to reach FinanceFlow API');
 }
 
 export const api = {

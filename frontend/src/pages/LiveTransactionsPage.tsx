@@ -50,10 +50,9 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
   }, [search, status, method, minRisk, sortBy, sortOrder, page]);
 
   useEffect(() => {
-    fetchTransactions();
+    fetchTransactions().catch(() => {});
   }, [fetchTransactions]);
 
-  // Merge WebSocket live transactions cleanly onto page 1 when unfiltered
   const displayedRows = useMemo(() => {
     if (page !== 1 || search || status || method || minRisk || sortBy !== 'tx_timestamp' || sortOrder !== 'desc') {
       return rows;
@@ -82,13 +81,13 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
     <div className="space-y-4">
       <Panel
         title="Real-Time Transaction Feed"
-        subtitle={`Showing database records + live WebSocket stream (${formatNumber(total)} total records${
+        subtitle={`Database ledger + live WebSocket stream (${formatNumber(total)} total records${
           lastBatchTimestamp ? ` · Last live push: ${formatTimestamp(lastBatchTimestamp)}` : ''
         })`}
         actions={
           <button
-            onClick={fetchTransactions}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded border border-[#1e2f4d] bg-[#132036] hover:bg-[#1a2b47]"
+            onClick={() => fetchTransactions().catch(() => {})}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm border border-[#d6dce5] bg-white text-[#0a2540] hover:bg-slate-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -106,7 +105,7 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
                 setPage(1);
               }}
               placeholder="Search Tx ID, Customer, Merchant, City..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200 focus:outline-none focus:border-blue-500"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-900 focus:outline-none focus:border-[#0a2540]"
             />
           </div>
 
@@ -116,7 +115,7 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200"
+            className="px-2.5 py-1.5 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-800"
           >
             <option value="">All Statuses</option>
             <option value="SUCCESS">SUCCESS</option>
@@ -130,7 +129,7 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
               setMethod(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200"
+            className="px-2.5 py-1.5 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-800"
           >
             <option value="">All Payment Methods</option>
             <option value="UPI">UPI</option>
@@ -148,7 +147,7 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
               setMinRisk(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200"
+            className="px-2.5 py-1.5 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-800"
           >
             <option value="">All Risk Levels</option>
             <option value="30">Medium+ (&gt;= 30)</option>
@@ -161,58 +160,58 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#1e2f4d] text-[11px] uppercase tracking-wider text-slate-400">
-                <th className="py-2 pr-3">Transaction ID</th>
-                <th className="py-2 pr-3 cursor-pointer" onClick={() => toggleSort('tx_timestamp')}>
+              <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase tracking-wider text-slate-500">
+                <th className="py-2.5 px-2">Transaction ID</th>
+                <th className="py-2.5 px-2 cursor-pointer" onClick={() => toggleSort('tx_timestamp')}>
                   <span className="inline-flex items-center gap-1">
                     Timestamp <ArrowUpDown className="w-3 h-3" />
                   </span>
                 </th>
-                <th className="py-2 pr-3">Customer</th>
-                <th className="py-2 pr-3 cursor-pointer" onClick={() => toggleSort('amount')}>
+                <th className="py-2.5 px-2">Customer</th>
+                <th className="py-2.5 px-2 cursor-pointer" onClick={() => toggleSort('amount')}>
                   <span className="inline-flex items-center gap-1">
                     Amount <ArrowUpDown className="w-3 h-3" />
                   </span>
                 </th>
-                <th className="py-2 pr-3">Merchant</th>
-                <th className="py-2 pr-3">Method</th>
-                <th className="py-2 pr-3">Location</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 cursor-pointer" onClick={() => toggleSort('risk_score')}>
+                <th className="py-2.5 px-2">Merchant</th>
+                <th className="py-2.5 px-2">Method</th>
+                <th className="py-2.5 px-2">Location</th>
+                <th className="py-2.5 px-2">Status</th>
+                <th className="py-2.5 px-2 cursor-pointer" onClick={() => toggleSort('risk_score')}>
                   <span className="inline-flex items-center gap-1">
                     Risk <ArrowUpDown className="w-3 h-3" />
                   </span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#152238]">
+            <tbody className="divide-y divide-[#eef1f6]">
               {displayedRows.map((tx) => (
                 <tr
                   key={tx.transaction_id}
                   onClick={() => openDetail(tx.transaction_id)}
-                  className="hover:bg-[#132036] cursor-pointer transition-colors"
+                  className="hover:bg-[#f8fafc] cursor-pointer transition-colors"
                 >
-                  <td className="py-2 pr-3 font-mono text-blue-300">{tx.transaction_id}</td>
-                  <td className="py-2 pr-3 font-mono text-slate-300 whitespace-nowrap">
+                  <td className="py-2.5 px-2 font-mono font-medium text-[#1d4ed8]">{tx.transaction_id}</td>
+                  <td className="py-2.5 px-2 font-mono text-slate-600 whitespace-nowrap">
                     {formatTimestamp(tx.tx_timestamp)}
                   </td>
-                  <td className="py-2 pr-3">
-                    <div className="text-slate-200">{tx.customer_name}</div>
-                    <div className="text-[10px] font-mono text-slate-500">{tx.customer_id}</div>
+                  <td className="py-2.5 px-2">
+                    <div className="font-medium text-slate-800">{tx.customer_name}</div>
+                    <div className="text-[10px] font-mono text-slate-400">{tx.customer_id}</div>
                   </td>
-                  <td className="py-2 pr-3 font-mono tabular-nums text-slate-100 whitespace-nowrap">
+                  <td className="py-2.5 px-2 font-mono tabular-nums font-medium text-[#0a2540] whitespace-nowrap">
                     {formatINR(tx.amount)}
                   </td>
-                  <td className="py-2 pr-3">
-                    <div className="text-slate-200">{tx.merchant_name}</div>
-                    <div className="text-[10px] text-slate-500">{tx.merchant_category}</div>
+                  <td className="py-2.5 px-2">
+                    <div className="text-slate-800">{tx.merchant_name}</div>
+                    <div className="text-[10px] text-slate-400">{tx.merchant_category}</div>
                   </td>
-                  <td className="py-2 pr-3 font-mono text-slate-300">{tx.payment_method}</td>
-                  <td className="py-2 pr-3 text-slate-300">{tx.location_city}</td>
-                  <td className="py-2 pr-3">
+                  <td className="py-2.5 px-2 font-mono text-slate-700">{tx.payment_method}</td>
+                  <td className="py-2.5 px-2 text-slate-700">{tx.location_city}</td>
+                  <td className="py-2.5 px-2">
                     <StatusBadge value={tx.transaction_status} />
                   </td>
-                  <td className="py-2">
+                  <td className="py-2.5 px-2">
                     <RiskBadge level={tx.risk_level} score={tx.risk_score} />
                   </td>
                 </tr>
@@ -222,7 +221,7 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
         </div>
 
         {/* Pagination */}
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
           <span>
             Page {page} of {totalPages}
           </span>
@@ -230,14 +229,14 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="px-2.5 py-1 rounded border border-[#1e2f4d] bg-[#070d18] disabled:opacity-40"
+              className="px-3 py-1 rounded-sm border border-[#d6dce5] bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               Previous
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-2.5 py-1 rounded border border-[#1e2f4d] bg-[#070d18] disabled:opacity-40"
+              className="px-3 py-1 rounded-sm border border-[#d6dce5] bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               Next
             </button>
@@ -245,51 +244,51 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
         </div>
       </Panel>
 
-      {/* Transaction Detail Drawer/Modal */}
+      {/* Transaction Detail Modal */}
       {selectedDetail && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-[#0d1726] border border-[#1e2f4d] rounded-md max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#1e2f4d] pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#d6dce5] rounded shadow-lg max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#eceff4] pb-3">
               <div>
-                <h4 className="text-sm font-mono font-semibold text-blue-300">
+                <h4 className="text-sm font-mono font-semibold text-[#0a2540]">
                   {selectedDetail.transaction.transaction_id}
                 </h4>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   {formatTimestamp(selectedDetail.transaction.tx_timestamp)} · Channel:{' '}
                   {selectedDetail.transaction.channel} · Device: {selectedDetail.transaction.device_id}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedDetail(null)}
-                className="p-1 text-slate-400 hover:text-slate-200"
+                className="p-1 text-slate-400 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <div className="p-2.5 rounded bg-[#070d18] border border-[#1e2f4d]">
-                <div className="text-slate-400 text-[10px] uppercase">Amount</div>
-                <div className="font-mono font-semibold text-slate-100 mt-0.5">
+              <div className="p-3 rounded-sm bg-[#f8fafc] border border-[#e2e6ed]">
+                <div className="text-slate-500 text-[10px] uppercase">Amount</div>
+                <div className="font-mono font-semibold text-[#0a2540] mt-0.5">
                   {formatINR(selectedDetail.transaction.amount)}
                 </div>
               </div>
-              <div className="p-2.5 rounded bg-[#070d18] border border-[#1e2f4d]">
-                <div className="text-slate-400 text-[10px] uppercase">Customer</div>
-                <div className="text-slate-200 mt-0.5">{selectedDetail.customer.full_name}</div>
-                <div className="text-[10px] text-slate-400">{selectedDetail.customer.customer_segment}</div>
+              <div className="p-3 rounded-sm bg-[#f8fafc] border border-[#e2e6ed]">
+                <div className="text-slate-500 text-[10px] uppercase">Customer</div>
+                <div className="font-medium text-slate-800 mt-0.5">{selectedDetail.customer.full_name}</div>
+                <div className="text-[10px] text-slate-500">{selectedDetail.customer.customer_segment}</div>
               </div>
-              <div className="p-2.5 rounded bg-[#070d18] border border-[#1e2f4d]">
-                <div className="text-slate-400 text-[10px] uppercase">Merchant</div>
-                <div className="text-slate-200 mt-0.5">{selectedDetail.merchant.merchant_name}</div>
-                <div className="text-[10px] text-slate-400">{selectedDetail.merchant.merchant_category}</div>
+              <div className="p-3 rounded-sm bg-[#f8fafc] border border-[#e2e6ed]">
+                <div className="text-slate-500 text-[10px] uppercase">Merchant</div>
+                <div className="font-medium text-slate-800 mt-0.5">{selectedDetail.merchant.merchant_name}</div>
+                <div className="text-[10px] text-slate-500">{selectedDetail.merchant.merchant_category}</div>
               </div>
             </div>
 
             {selectedDetail.risk && (
-              <div className="p-3 rounded bg-[#070d18] border border-[#1e2f4d] space-y-2">
+              <div className="p-3.5 rounded-sm bg-[#f8fafc] border border-[#e2e6ed] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase text-slate-300">
+                  <span className="text-xs font-semibold uppercase text-[#0a2540]">
                     Explainable Risk Breakdown
                   </span>
                   <RiskBadge
@@ -297,8 +296,8 @@ export const LiveTransactionsPage: React.FC<LiveTransactionsPageProps> = ({
                     score={selectedDetail.risk.risk_score}
                   />
                 </div>
-                <p className="text-xs text-slate-300">{selectedDetail.risk.explanation}</p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono pt-1">
+                <p className="text-xs text-slate-700">{selectedDetail.risk.explanation}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono text-slate-600 pt-1">
                   <div>Amt: {selectedDetail.risk.amount_anomaly_score}</div>
                   <div>Vel: {selectedDetail.risk.velocity_score}</div>
                   <div>Loc: {selectedDetail.risk.location_anomaly_score}</div>

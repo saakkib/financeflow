@@ -4,15 +4,18 @@ import { SimulationState, TransactionRow } from '../types/finance';
 export type WsConnectionState = 'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED';
 
 function resolveWsUrl(): string {
-  const configured = import.meta.env.VITE_WS_URL;
+  const apiHost = (import.meta.env.VITE_API_HOST || '').trim();
+  if (apiHost) {
+    if (apiHost.startsWith('http')) {
+      return apiHost.replace(/^http/, 'ws').replace(/\/+$/, '') + '/ws/transactions';
+    }
+    return `wss://${apiHost.replace(/\/+$/, '')}/ws/transactions`;
+  }
+  const configured = (import.meta.env.VITE_WS_URL || '').trim();
   if (configured) return configured;
-  const apiBase = import.meta.env.VITE_API_BASE_URL;
+  const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
   if (apiBase) {
     return apiBase.replace(/^http/, 'ws').replace(/\/+$/, '') + '/ws/transactions';
-  }
-  const apiHost = import.meta.env.VITE_API_HOST;
-  if (apiHost) {
-    return `wss://${apiHost.replace(/\/+$/, '')}/ws/transactions`;
   }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws/transactions`;

@@ -14,6 +14,14 @@ import { Panel } from '../components/Panel';
 import { api } from '../services/api';
 import { formatINR, formatNumber } from '../utils/formatters';
 
+const TOOLTIP_STYLE = {
+  backgroundColor: '#ffffff',
+  borderColor: '#d1d9e6',
+  color: '#0f172a',
+  fontSize: 12,
+  borderRadius: 4,
+};
+
 export const TransactionAnalyticsPage: React.FC = () => {
   const [data, setData] = useState<any | null>(null);
   const [sqlQueries, setSqlQueries] = useState<any[]>([]);
@@ -40,7 +48,7 @@ export const TransactionAnalyticsPage: React.FC = () => {
   };
 
   if (!data) {
-    return <div className="text-xs font-mono text-slate-400">Loading transaction analytics...</div>;
+    return <div className="text-xs font-mono text-slate-500">Loading transaction analytics...</div>;
   }
 
   return (
@@ -50,11 +58,11 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.daily_trends}>
-                <CartesianGrid stroke="#1e2f4d" strokeDasharray="3 3" />
-                <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 10 }} minTickGap={24} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#0a1220', borderColor: '#1e2f4d', fontSize: 12 }} />
-                <Line type="monotone" dataKey="tx_count" stroke="#3b82f6" strokeWidth={2} dot={false} />
+                <CartesianGrid stroke="#e5e9f0" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 10 }} minTickGap={24} />
+                <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Line type="monotone" dataKey="tx_count" stroke="#0a2540" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -64,11 +72,11 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.monthly_trends}>
-                <CartesianGrid stroke="#1e2f4d" strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#0a1220', borderColor: '#1e2f4d', fontSize: 12 }} />
-                <Bar dataKey="tx_count" fill="#06b6d4" radius={[3, 3, 0, 0]} />
+                <CartesianGrid stroke="#e5e9f0" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Bar dataKey="tx_count" fill="#1d4ed8" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -80,11 +88,11 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.hourly_distribution}>
-                <CartesianGrid stroke="#1e2f4d" strokeDasharray="3 3" />
-                <XAxis dataKey="hour" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#0a1220', borderColor: '#1e2f4d', fontSize: 12 }} />
-                <Bar dataKey="tx_count" fill="#3b82f6" radius={[2, 2, 0, 0]} />
+                <CartesianGrid stroke="#e5e9f0" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="hour" tick={{ fill: '#64748b', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Bar dataKey="tx_count" fill="#0d9488" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -94,22 +102,22 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1e2f4d] text-[11px] uppercase text-slate-400">
-                  <th className="py-2 pr-3">Channel</th>
-                  <th className="py-2 pr-3">Transactions</th>
-                  <th className="py-2 pr-3">Total Value</th>
-                  <th className="py-2 pr-3">Success %</th>
-                  <th className="py-2">Avg ms</th>
+                <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase text-slate-500">
+                  <th className="py-2 px-2">Channel</th>
+                  <th className="py-2 px-2">Transactions</th>
+                  <th className="py-2 px-2">Total Value</th>
+                  <th className="py-2 px-2">Success %</th>
+                  <th className="py-2 px-2">Avg ms</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152238] font-mono">
+              <tbody className="divide-y divide-[#eef1f6] font-mono">
                 {data.by_channel.map((ch: any) => (
                   <tr key={ch.channel}>
-                    <td className="py-2 pr-3 text-slate-200 font-sans font-medium">{ch.channel}</td>
-                    <td className="py-2 pr-3">{formatNumber(ch.tx_count)}</td>
-                    <td className="py-2 pr-3">{formatINR(ch.total_value)}</td>
-                    <td className="py-2 pr-3 text-emerald-400">{ch.success_rate_pct}%</td>
-                    <td className="py-2 text-slate-300">{ch.avg_processing_ms}</td>
+                    <td className="py-2 px-2 text-[#0a2540] font-sans font-semibold">{ch.channel}</td>
+                    <td className="py-2 px-2">{formatNumber(ch.tx_count)}</td>
+                    <td className="py-2 px-2">{formatINR(ch.total_value)}</td>
+                    <td className="py-2 px-2 text-emerald-700 font-medium">{ch.success_rate_pct}%</td>
+                    <td className="py-2 px-2 text-slate-700">{ch.avg_processing_ms}</td>
                   </tr>
                 ))}
               </tbody>
@@ -124,20 +132,20 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <div className="overflow-x-auto max-h-72 overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1e2f4d] text-[11px] uppercase text-slate-400">
-                  <th className="py-2 pr-3">Category</th>
-                  <th className="py-2 pr-3">Volume</th>
-                  <th className="py-2 pr-3">Avg Ticket</th>
-                  <th className="py-2">Failure %</th>
+                <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase text-slate-500">
+                  <th className="py-2 px-2">Category</th>
+                  <th className="py-2 px-2">Volume</th>
+                  <th className="py-2 px-2">Avg Ticket</th>
+                  <th className="py-2 px-2">Failure %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152238] font-mono">
+              <tbody className="divide-y divide-[#eef1f6] font-mono">
                 {data.by_category.map((cat: any) => (
                   <tr key={cat.category}>
-                    <td className="py-2 pr-3 font-sans text-slate-200">{cat.category}</td>
-                    <td className="py-2 pr-3">{formatNumber(cat.tx_count)}</td>
-                    <td className="py-2 pr-3">{formatINR(cat.avg_ticket)}</td>
-                    <td className="py-2 text-amber-300">{cat.failure_rate_pct}%</td>
+                    <td className="py-2 px-2 font-sans font-medium text-slate-800">{cat.category}</td>
+                    <td className="py-2 px-2">{formatNumber(cat.tx_count)}</td>
+                    <td className="py-2 px-2">{formatINR(cat.avg_ticket)}</td>
+                    <td className="py-2 px-2 text-amber-700">{cat.failure_rate_pct}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,7 +160,7 @@ export const TransactionAnalyticsPage: React.FC = () => {
           <select
             value={selectedQueryId}
             onChange={(e) => handleRunQuery(e.target.value)}
-            className="w-full mb-3 px-2.5 py-1.5 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200"
+            className="w-full mb-3 px-2.5 py-1.5 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-800"
           >
             <option value="">Select a documented PostgreSQL query (Q1–Q26)...</option>
             {sqlQueries.map((q) => (
@@ -163,37 +171,37 @@ export const TransactionAnalyticsPage: React.FC = () => {
           </select>
 
           {queryError && (
-            <div className="p-2.5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded">
+            <div className="p-2.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-sm">
               {queryError}
             </div>
           )}
 
           {queryResult && (
             <div className="space-y-2">
-              <div className="text-[11px] text-slate-300">
-                <span className="font-semibold text-blue-300">{queryResult.query_id}:</span>{' '}
+              <div className="text-[11px] text-slate-600">
+                <span className="font-semibold text-[#0a2540]">{queryResult.query_id}:</span>{' '}
                 {queryResult.business_question}{' '}
-                <span className="font-mono text-slate-400">
+                <span className="font-mono text-slate-500">
                   ({queryResult.row_count} rows in {queryResult.execution_time_ms} ms)
                 </span>
               </div>
-              <div className="overflow-x-auto max-h-52 overflow-y-auto border border-[#1e2f4d] rounded">
+              <div className="overflow-x-auto max-h-52 overflow-y-auto border border-[#e2e6ed] rounded-sm">
                 <table className="w-full text-left text-[11px] font-mono">
-                  <thead className="bg-[#070d18] text-slate-400">
+                  <thead className="bg-[#f8fafc] text-slate-600">
                     <tr>
                       {queryResult.rows[0] &&
                         Object.keys(queryResult.rows[0]).map((col) => (
-                          <th key={col} className="px-2 py-1.5 border-b border-[#1e2f4d]">
+                          <th key={col} className="px-2 py-1.5 border-b border-[#e2e6ed]">
                             {col}
                           </th>
                         ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#152238]">
+                  <tbody className="divide-y divide-[#eef1f6]">
                     {queryResult.rows.slice(0, 15).map((r: any, idx: number) => (
                       <tr key={idx}>
                         {Object.values(r).map((val: any, cIdx: number) => (
-                          <td key={cIdx} className="px-2 py-1 text-slate-200 whitespace-nowrap">
+                          <td key={cIdx} className="px-2 py-1 text-slate-800 whitespace-nowrap">
                             {val === null ? 'NULL' : String(val)}
                           </td>
                         ))}

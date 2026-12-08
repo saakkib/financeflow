@@ -8,12 +8,12 @@ interface KpiCardProps {
   icon?: React.ReactNode;
 }
 
-const ACCENT_BAR: Record<string, string> = {
-  default: 'border-l-blue-500',
-  blue: 'border-l-blue-500',
-  emerald: 'border-l-emerald-500',
-  red: 'border-l-red-500',
-  amber: 'border-l-amber-500',
+const ACCENT_TOP: Record<string, string> = {
+  default: 'border-t-[#0a2540]',
+  blue: 'border-t-[#0a2540]',
+  emerald: 'border-t-emerald-600',
+  red: 'border-t-red-600',
+  amber: 'border-t-amber-600',
 };
 
 export const KpiCard: React.FC<KpiCardProps> = ({
@@ -25,19 +25,19 @@ export const KpiCard: React.FC<KpiCardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-[#0d1726] border border-[#1e2f4d] border-l-2 ${ACCENT_BAR[accent]} rounded-md px-4 py-3`}
+      className={`bg-white border border-[#e2e6ed] border-t-2 ${ACCENT_TOP[accent]} rounded px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
           {label}
         </span>
         {icon && <span className="text-slate-400">{icon}</span>}
       </div>
-      <div className="mt-1.5 text-xl font-semibold text-slate-100 tabular-nums font-mono tracking-tight">
+      <div className="mt-1.5 text-[22px] font-semibold text-[#0a2540] tabular-nums tracking-tight">
         {value}
       </div>
       {sublabel && (
-        <div className="mt-1 text-[11px] text-slate-400 truncate">{sublabel}</div>
+        <div className="mt-1 text-[11px] text-slate-500 truncate">{sublabel}</div>
       )}
     </div>
   );

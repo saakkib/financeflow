@@ -7,6 +7,14 @@ import { RiskBadge, StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
 import { formatCompactINR, formatINR, formatNumber, formatTimestamp } from '../utils/formatters';
 
+const TOOLTIP_STYLE = {
+  backgroundColor: '#ffffff',
+  borderColor: '#d1d9e6',
+  color: '#0f172a',
+  fontSize: 12,
+  borderRadius: 4,
+};
+
 export const CustomerAnalyticsPage: React.FC = () => {
   const [data, setData] = useState<any | null>(null);
   const [search, setSearch] = useState('');
@@ -25,12 +33,12 @@ export const CustomerAnalyticsPage: React.FC = () => {
   };
 
   if (!data) {
-    return <div className="text-xs font-mono text-slate-400">Loading customer analytics...</div>;
+    return <div className="text-xs font-mono text-slate-500">Loading customer analytics...</div>;
   }
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <KpiCard
           label="Total Customers"
           value={formatNumber(data.summary.total_customers)}
@@ -55,14 +63,11 @@ export const CustomerAnalyticsPage: React.FC = () => {
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.by_segment}>
-              <CartesianGrid stroke="#1e2f4d" strokeDasharray="3 3" />
-              <XAxis dataKey="segment" tick={{ fill: '#cbd5e1', fontSize: 11 }} />
-              <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} tickFormatter={(v) => formatCompactINR(v)} />
-              <Tooltip
-                formatter={(v: number) => formatINR(v)}
-                contentStyle={{ backgroundColor: '#0a1220', borderColor: '#1e2f4d', fontSize: 12 }}
-              />
-              <Bar dataKey="total_spend" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+              <CartesianGrid stroke="#e5e9f0" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="segment" tick={{ fill: '#334155', fontSize: 11 }} />
+              <YAxis tick={{ fill: '#64748b', fontSize: 10 }} tickFormatter={(v) => formatCompactINR(v)} />
+              <Tooltip formatter={(v: number) => formatINR(v)} contentStyle={TOOLTIP_STYLE} />
+              <Bar dataKey="total_spend" fill="#0a2540" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -79,7 +84,7 @@ export const CustomerAnalyticsPage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search ID, name, city..."
-                className="pl-7 pr-2.5 py-1 text-xs bg-[#070d18] border border-[#1e2f4d] rounded text-slate-200"
+                className="pl-7 pr-2.5 py-1 text-xs bg-white border border-[#d6dce5] rounded-sm text-slate-800 focus:outline-none focus:border-[#0a2540]"
               />
             </div>
           }
@@ -87,31 +92,31 @@ export const CustomerAnalyticsPage: React.FC = () => {
           <div className="overflow-x-auto max-h-96 overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1e2f4d] text-[11px] uppercase text-slate-400">
-                  <th className="py-2 pr-3">Customer</th>
-                  <th className="py-2 pr-3">Segment</th>
-                  <th className="py-2 pr-3">Tx</th>
-                  <th className="py-2 pr-3">Total Spend</th>
-                  <th className="py-2">Max Risk</th>
+                <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase text-slate-500">
+                  <th className="py-2 px-2">Customer</th>
+                  <th className="py-2 px-2">Segment</th>
+                  <th className="py-2 px-2">Tx</th>
+                  <th className="py-2 px-2">Total Spend</th>
+                  <th className="py-2 px-2">Max Risk</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152238]">
+              <tbody className="divide-y divide-[#eef1f6]">
                 {data.customers.map((c: any) => (
                   <tr
                     key={c.customer_id}
                     onClick={() => loadCustomer(c.customer_id)}
-                    className="hover:bg-[#132036] cursor-pointer"
+                    className="hover:bg-[#f8fafc] cursor-pointer"
                   >
-                    <td className="py-2 pr-3">
-                      <div className="text-slate-200">{c.full_name}</div>
+                    <td className="py-2 px-2">
+                      <div className="font-medium text-slate-800">{c.full_name}</div>
                       <div className="text-[10px] font-mono text-slate-400">
                         {c.customer_id} · {c.city}
                       </div>
                     </td>
-                    <td className="py-2 pr-3 font-mono text-slate-300">{c.customer_segment}</td>
-                    <td className="py-2 pr-3 font-mono">{formatNumber(c.tx_count)}</td>
-                    <td className="py-2 pr-3 font-mono">{formatINR(c.total_spend)}</td>
-                    <td className="py-2 font-mono">{c.max_risk_score}</td>
+                    <td className="py-2 px-2 font-mono text-slate-700">{c.customer_segment}</td>
+                    <td className="py-2 px-2 font-mono">{formatNumber(c.tx_count)}</td>
+                    <td className="py-2 px-2 font-mono font-medium text-[#0a2540]">{formatINR(c.total_spend)}</td>
+                    <td className="py-2 px-2 font-mono">{c.max_risk_score}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,38 +137,38 @@ export const CustomerAnalyticsPage: React.FC = () => {
           }
         >
           {!selectedHistory ? (
-            <div className="text-xs text-slate-400 py-10 text-center">
+            <div className="text-xs text-slate-500 py-10 text-center">
               Click any row in the customer leaderboard to inspect their historical transactions.
             </div>
           ) : (
             <div className="overflow-x-auto max-h-96 overflow-y-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#1e2f4d] text-[11px] uppercase text-slate-400">
-                    <th className="py-2 pr-2">Timestamp</th>
-                    <th className="py-2 pr-2">Merchant</th>
-                    <th className="py-2 pr-2">Amount</th>
-                    <th className="py-2 pr-2">Status</th>
-                    <th className="py-2">Risk</th>
+                  <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase text-slate-500">
+                    <th className="py-2 px-2">Timestamp</th>
+                    <th className="py-2 px-2">Merchant</th>
+                    <th className="py-2 px-2">Amount</th>
+                    <th className="py-2 px-2">Status</th>
+                    <th className="py-2 px-2">Risk</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#152238]">
+                <tbody className="divide-y divide-[#eef1f6]">
                   {selectedHistory.transactions.map((t: any) => (
                     <tr key={t.transaction_id}>
-                      <td className="py-2 pr-2 font-mono whitespace-nowrap">
+                      <td className="py-2 px-2 font-mono text-slate-600 whitespace-nowrap">
                         {formatTimestamp(t.tx_timestamp)}
                       </td>
-                      <td className="py-2 pr-2">
-                        <div>{t.merchant_name}</div>
-                        <div className="text-[10px] text-slate-500">
+                      <td className="py-2 px-2">
+                        <div className="text-slate-800">{t.merchant_name}</div>
+                        <div className="text-[10px] text-slate-400">
                           {t.location_city} · {t.payment_method}
                         </div>
                       </td>
-                      <td className="py-2 pr-2 font-mono whitespace-nowrap">{formatINR(t.amount)}</td>
-                      <td className="py-2 pr-2">
+                      <td className="py-2 px-2 font-mono text-[#0a2540] whitespace-nowrap">{formatINR(t.amount)}</td>
+                      <td className="py-2 px-2">
                         <StatusBadge value={t.transaction_status} />
                       </td>
-                      <td className="py-2">
+                      <td className="py-2 px-2">
                         <RiskBadge level={t.risk_level} score={t.risk_score} />
                       </td>
                     </tr>

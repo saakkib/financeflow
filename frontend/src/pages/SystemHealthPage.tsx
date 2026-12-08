@@ -25,12 +25,12 @@ export const SystemHealthPage: React.FC<SystemHealthPageProps> = ({ wsStatus }) 
   }, []);
 
   if (!health) {
-    return <div className="text-xs font-mono text-slate-400">Loading system telemetry...</div>;
+    return <div className="text-xs font-mono text-slate-500">Loading system telemetry...</div>;
   }
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
           label="Backend API"
           value={health.api_status}
@@ -57,7 +57,7 @@ export const SystemHealthPage: React.FC<SystemHealthPageProps> = ({ wsStatus }) 
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
           label="Total Records Processed"
           value={formatNumber(health.records.total_transactions)}
@@ -87,44 +87,44 @@ export const SystemHealthPage: React.FC<SystemHealthPageProps> = ({ wsStatus }) 
         actions={
           <button
             onClick={load}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded border border-[#1e2f4d] bg-[#132036]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm border border-[#d6dce5] bg-white text-[#0a2540] hover:bg-slate-50"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
         }
       >
         {health.simulator.last_error && (
-          <div className="mb-3 p-3 rounded border border-red-500/40 bg-red-500/10 text-xs text-red-300">
+          <div className="mb-3 p-3 rounded-sm border border-red-200 bg-red-50 text-xs text-red-700">
             Last Simulator Error: {health.simulator.last_error}
           </div>
         )}
 
         {health.recent_validation_failures.length === 0 ? (
-          <div className="text-xs text-slate-400 py-6 text-center">
+          <div className="text-xs text-slate-500 py-6 text-center">
             No data validation failures logged.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1e2f4d] text-[11px] uppercase text-slate-400">
-                  <th className="py-2 pr-3">Logged At</th>
-                  <th className="py-2 pr-3">Batch ID</th>
-                  <th className="py-2 pr-3">Raw Tx ID</th>
-                  <th className="py-2 pr-3">Category</th>
-                  <th className="py-2">Reason</th>
+                <tr className="border-b border-[#e2e6ed] bg-[#f8fafc] text-[11px] uppercase text-slate-500">
+                  <th className="py-2 px-2">Logged At</th>
+                  <th className="py-2 px-2">Batch ID</th>
+                  <th className="py-2 px-2">Raw Tx ID</th>
+                  <th className="py-2 px-2">Category</th>
+                  <th className="py-2 px-2">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152238] font-mono">
+              <tbody className="divide-y divide-[#eef1f6] font-mono">
                 {health.recent_validation_failures.map((dq: any) => (
                   <tr key={dq.quality_log_id}>
-                    <td className="py-2 pr-3 whitespace-nowrap">{formatTimestamp(dq.logged_at)}</td>
-                    <td className="py-2 pr-3">{dq.batch_id}</td>
-                    <td className="py-2 pr-3">{dq.raw_transaction_id || 'N/A'}</td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2 px-2 whitespace-nowrap text-slate-600">{formatTimestamp(dq.logged_at)}</td>
+                    <td className="py-2 px-2">{dq.batch_id}</td>
+                    <td className="py-2 px-2">{dq.raw_transaction_id || 'N/A'}</td>
+                    <td className="py-2 px-2">
                       <StatusBadge value={dq.failure_category} />
                     </td>
-                    <td className="py-2 font-sans text-slate-300">{dq.failure_reason}</td>
+                    <td className="py-2 px-2 font-sans text-slate-700">{dq.failure_reason}</td>
                   </tr>
                 ))}
               </tbody>

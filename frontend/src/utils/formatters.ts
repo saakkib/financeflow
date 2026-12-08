@@ -32,13 +32,13 @@ export function formatTimestamp(iso: string): string {
 export function riskColorClass(level: string): string {
   switch (level) {
     case 'CRITICAL':
-      return 'bg-red-500/15 text-red-400 border-red-500/40';
+      return 'bg-red-50 text-red-700 border-red-200';
     case 'HIGH':
-      return 'bg-amber-500/15 text-amber-400 border-amber-500/40';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
     case 'MEDIUM':
-      return 'bg-sky-500/15 text-sky-300 border-sky-500/40';
+      return 'bg-sky-50 text-sky-800 border-sky-200';
     default:
-      return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   }
 }
 
@@ -46,16 +46,16 @@ export function statusColorClass(status: string): string {
   switch (status) {
     case 'SUCCESS':
     case 'RESOLVED':
-      return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     case 'FAILED':
     case 'ESCALATED':
-      return 'bg-red-500/15 text-red-400 border-red-500/40';
+      return 'bg-red-50 text-red-700 border-red-200';
     case 'PENDING':
     case 'UNDER_REVIEW':
-      return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
     case 'FALSE_POSITIVE':
-      return 'bg-slate-500/15 text-slate-300 border-slate-500/40';
+      return 'bg-slate-100 text-slate-600 border-slate-200';
     default:
-      return 'bg-blue-500/15 text-blue-300 border-blue-500/40';
+      return 'bg-blue-50 text-blue-800 border-blue-200';
   }
 }

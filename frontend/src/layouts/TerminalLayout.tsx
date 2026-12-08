@@ -53,87 +53,93 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
   const simStatus = simulatorState?.status ?? 'STOPPED';
 
   return (
-    <div className="min-h-screen flex bg-[#070d18] text-slate-100">
+    <div className="min-h-screen flex bg-[#f7f8fa] text-slate-900">
       {/* Left Navigation Sidebar */}
-      <aside className="w-60 shrink-0 bg-[#0a1220] border-r border-[#1e2f4d] flex flex-col">
-        <div className="px-4 py-4 border-b border-[#1e2f4d]">
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-400" />
-            <span className="text-sm font-bold tracking-wider uppercase text-slate-100">
-              FINANCEFLOW
-            </span>
+      <aside className="w-64 shrink-0 bg-white border-r border-[#e2e6ed] flex flex-col">
+        <div className="px-5 py-4 border-b border-[#e2e6ed]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-sm bg-[#0a2540] flex items-center justify-center">
+              <Activity className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold tracking-wide text-[#0a2540] font-serif">
+                FINANCEFLOW
+              </div>
+              <div className="text-[10px] uppercase tracking-widest text-slate-500">
+                Transaction Intelligence
+              </div>
+            </div>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Transaction Intelligence Terminal
-          </p>
         </div>
 
-        <nav className="flex-1 py-3 px-2 space-y-1">
+        <nav className="flex-1 py-4 px-3 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const isActive = activePage === item.key;
             return (
               <button
                 key={item.key}
                 onClick={() => onSelectPage(item.key)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded border transition-colors ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-sm border-l-2 transition-colors ${
                   isActive
-                    ? 'bg-blue-600/15 text-blue-300 border-blue-500/40'
-                    : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-[#101c30]'
+                    ? 'bg-[#f1f5f9] text-[#0a2540] font-semibold border-l-[#0a2540]'
+                    : 'text-slate-600 border-l-transparent hover:text-[#0a2540] hover:bg-slate-50'
                 }`}
               >
-                {item.icon}
+                <span className={isActive ? 'text-[#0a2540]' : 'text-slate-400'}>
+                  {item.icon}
+                </span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#1e2f4d] text-[10px] text-slate-400 leading-relaxed">
-          <div className="font-semibold text-amber-400 uppercase tracking-wider mb-1">
-            Simulated Environment
+        <div className="p-4 border-t border-[#e2e6ed] bg-[#fafbfd] text-[11px] text-slate-500 leading-relaxed">
+          <div className="font-semibold text-[#0a2540] uppercase tracking-wider text-[10px] mb-1">
+            Simulated Analytics Mode
           </div>
-          Portfolio system using 100% synthetic INR banking data. Not affiliated with any financial institution.
+          Independent portfolio platform using 100% synthetic INR banking data. Not affiliated with any financial institution.
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Operational Header */}
-        <header className="h-14 shrink-0 bg-[#0a1220] border-b border-[#1e2f4d] px-5 flex flex-wrap items-center justify-between gap-3">
+        {/* Top Institutional Header */}
+        <header className="h-16 shrink-0 bg-white border-b border-[#e2e6ed] px-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h1 className="text-base font-semibold text-[#0a2540] tracking-tight">
               {NAV_ITEMS.find((n) => n.key === activePage)?.label}
-            </span>
-            <span className="px-2 py-0.5 text-[10px] font-mono uppercase rounded border border-amber-500/30 bg-amber-500/10 text-amber-300">
-              SIMULATED STREAM
+            </h1>
+            <span className="px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider rounded-sm border border-slate-300 bg-slate-100 text-slate-700">
+              Simulated Stream
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             {/* WebSocket Connection Indicator */}
-            <div className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded border border-[#1e2f4d] bg-[#0d1726]">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-sm border border-[#e2e6ed] bg-[#f8fafc] text-slate-700">
               <span
                 className={`w-2 h-2 rounded-full ${
                   wsStatus === 'CONNECTED'
-                    ? 'bg-emerald-400'
+                    ? 'bg-emerald-600'
                     : wsStatus === 'RECONNECTING'
-                    ? 'bg-amber-400'
-                    : 'bg-red-400'
+                    ? 'bg-amber-500'
+                    : 'bg-red-600'
                 }`}
               />
-              <span className="text-slate-300">WS: {wsStatus}</span>
+              <span>WS: {wsStatus}</span>
             </div>
 
             {/* Stream Simulation Controls */}
-            <div className="flex items-center gap-1.5 bg-[#0d1726] border border-[#1e2f4d] rounded px-2 py-1">
-              <span className="text-[11px] font-mono text-slate-400 mr-1">
-                SIM: <strong className="text-slate-200">{simStatus}</strong>
+            <div className="flex items-center gap-1.5 bg-[#f8fafc] border border-[#e2e6ed] rounded-sm px-2.5 py-1">
+              <span className="text-[11px] font-mono text-slate-500 mr-1">
+                SIM: <strong className="text-[#0a2540]">{simStatus}</strong>
               </span>
               <button
                 onClick={onStartSim}
                 disabled={simStatus === 'RUNNING'}
                 title="Start live stream simulation"
-                className="p-1 rounded text-emerald-400 hover:bg-emerald-500/15 disabled:opacity-40"
+                className="p-1 rounded-sm text-emerald-700 hover:bg-emerald-100 disabled:opacity-35"
               >
                 <Play className="w-3.5 h-3.5" />
               </button>
@@ -141,7 +147,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
                 onClick={onPauseSim}
                 disabled={simStatus !== 'RUNNING'}
                 title="Pause live stream simulation"
-                className="p-1 rounded text-amber-400 hover:bg-amber-500/15 disabled:opacity-40"
+                className="p-1 rounded-sm text-amber-700 hover:bg-amber-100 disabled:opacity-35"
               >
                 <Pause className="w-3.5 h-3.5" />
               </button>
@@ -149,7 +155,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
                 onClick={onStopSim}
                 disabled={simStatus === 'STOPPED'}
                 title="Stop live stream simulation"
-                className="p-1 rounded text-red-400 hover:bg-red-500/15 disabled:opacity-40"
+                className="p-1 rounded-sm text-red-700 hover:bg-red-100 disabled:opacity-35"
               >
                 <Square className="w-3.5 h-3.5" />
               </button>
@@ -157,7 +163,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
                 aria-label="Stream interval"
                 value={simulatorState?.interval_ms ?? 1000}
                 onChange={(e) => onChangeInterval(Number(e.target.value))}
-                className="ml-1 bg-[#070d18] border border-[#1e2f4d] rounded text-[11px] font-mono text-slate-300 px-1.5 py-0.5"
+                className="ml-1 bg-white border border-[#d6dce5] rounded-sm text-[11px] font-mono text-slate-700 px-1.5 py-0.5"
               >
                 <option value={500}>0.5s</option>
                 <option value={1000}>1.0s</option>
@@ -168,7 +174,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-5 overflow-y-auto">{children}</main>
+        <main className="flex-1 p-6 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

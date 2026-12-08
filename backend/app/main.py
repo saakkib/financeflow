@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes_analytics import router as analytics_router
 from app.api.routes_health import router as health_router
@@ -77,8 +79,26 @@ app.include_router(simulation_router)
 app.include_router(health_router)
 
 
+@app.get("/api")
+def api_root():
+    return {
+        "service": "FinanceFlow API",
+        "docs_url": "/docs",
+        "health_url": "/api/v1/health",
+        "is_simulated": True,
+    }
+
+
+FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="frontend-assets")
+
+
 @app.get("/")
 def root():
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
     return {
         "service": "FinanceFlow API",
         "docs_url": "/docs",

@@ -4,19 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        terminal: {
-          bg: '#070d18',
-          panel: '#0d1726',
-          elevated: '#132036',
-          border: '#1e2f4d',
-          accent: '#3b82f6',
-          cyan: '#06b6d4',
-          text: '#f1f5f9',
-          muted: '#94a3b8',
+        institutional: {
+          bg: '#f7f8fa',
+          surface: '#ffffff',
+          subtle: '#f1f4f8',
+          border: '#e2e6ed',
+          navy: '#0a2540',
+          navyHover: '#123456',
+          accent: '#1d4ed8',
+          ink: '#0f172a',
+          muted: '#64748b',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
         mono: ['JetBrains Mono', 'Consolas', 'monospace'],
       },
     },
