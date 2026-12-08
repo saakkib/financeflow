@@ -9,7 +9,9 @@ function resolveWsUrl(): string {
     if (apiHost.startsWith('http')) {
       return apiHost.replace(/^http/, 'ws').replace(/\/+$/, '') + '/ws/transactions';
     }
-    return `wss://${apiHost.replace(/\/+$/, '')}/ws/transactions`;
+    const cleanHost = apiHost.replace(/\/+$/, '');
+    const fullHost = cleanHost.includes('.') ? cleanHost : `${cleanHost}.onrender.com`;
+    return `wss://${fullHost}/ws/transactions`;
   }
   const configured = (import.meta.env.VITE_WS_URL || '').trim();
   if (configured) return configured;

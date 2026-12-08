@@ -4,7 +4,9 @@ function resolveApiBase(): string {
     if (apiHost.startsWith('http://') || apiHost.startsWith('https://')) {
       return apiHost.replace(/\/+$/, '');
     }
-    return `https://${apiHost.replace(/\/+$/, '')}`;
+    const cleanHost = apiHost.replace(/\/+$/, '');
+    const fullHost = cleanHost.includes('.') ? cleanHost : `${cleanHost}.onrender.com`;
+    return `https://${fullHost}`;
   }
   const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
   if (apiBase) {
